@@ -95,9 +95,8 @@ public class ws extends WebSocketClient {
         try {
             switch (message.has("event") ? message.get("event").getAsString() : "") {
                 case "users":
-                    Set<String> players = new HashSet<>();
-                    message.getAsJsonArray("further").forEach(key -> players.add(key.getAsString()));
-                    AsteroideAddon.users = players;
+                    AsteroideAddon.users = AsteroideAddon.gson.fromJson(message, OnlineUsers.class).further;
+                    UsernameHash.refreshHashes();
                     call("ping", String.valueOf(random.nextInt(99999999)));
                     break;
                 case "message":

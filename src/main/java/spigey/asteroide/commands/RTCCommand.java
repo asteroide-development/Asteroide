@@ -22,9 +22,9 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import spigey.asteroide.AsteroideAddon;
 import spigey.asteroide.modules.RTCSettingsModule;
+import spigey.asteroide.utils.OnlineUsers;
+import spigey.asteroide.utils.UsernameHash;
 import spigey.asteroide.utils.ws;
-
-import java.util.concurrent.CompletableFuture;
 
 public class RTCCommand extends Command {
     public RTCCommand() {
@@ -33,15 +33,26 @@ public class RTCCommand extends Command {
 
     @Override
     public void build(LiteralArgumentBuilder<CommandSource> builder) {
-        builder.then(argument("message", StringArgumentType.greedyString()).suggests(this::getSuggestions).executes(context -> {
+        builder.then(argument("message", StringArgumentType.greedyString()).executes(context -> {
             ws.sendChat(compile(StringArgumentType.getString(context, "message")).split(" "));
             return SINGLE_SUCCESS;
         }));
+
         builder.then(literal("online").executes(ctx ->{
-            info("§f§lOnline Users (" + AsteroideAddon.users.size() + "):");
-            for(String user : AsteroideAddon.users) info(user);
+            info(String.format("There are currently %d users online. To check whether a specific user is online, type their name.", AsteroideAddon.users.size()));
             return SINGLE_SUCCESS;
         }));
+
+        builder.then(literal("online").then(argument("username", StringArgumentType.string()).executes(ctx ->{
+            String username = StringArgumentType.getString(ctx, "username");
+            OnlineUsers.User instance = AsteroideAddon.users.stream().filter(u -> u.u.equals(UsernameHash.hash(username))).findFirst().orElse(null);
+            if(instance != null) info("§f%s§7 is currently §aonline§7 and %s",
+                username, instance.f ? "§f§lcan not§r§7 receive your messages." : "§f§lcan§r§7 receive your messages!"
+            );
+            else info(String.format("Could not find §f%s§7 online. Remember usernames are case-sensitive.", username));
+            return SINGLE_SUCCESS;
+        })));
+
         builder.then(literal("hide").executes(ctx ->{
             RTCSettingsModule rtc = Modules.get().get(RTCSettingsModule.class);
             boolean willHide = !rtc.hideMessages.get();
@@ -50,19 +61,23 @@ public class RTCCommand extends Command {
             info("§fRTC messages are now " + (willHide ? "§c§lHIDDEN" : "§a§lSHOWN") + "§f. Type §7.rtc hide§f again to " + (willHide ? "show" : "hide") + "§f them.");
             return SINGLE_SUCCESS;
         }));
+
         builder.then(literal("discord").executes(ctx ->{
             mc.player.sendMessage(getButton(Text.literal("§8§l[§c§lAsteroide§8§l]§7 Join our Discord")), false);
             return SINGLE_SUCCESS;
         }));
+
         builder.then(literal("reconnect").executes(ctx -> {
             info("Attempting to reconnect");
             ws.reConnect();
             return SINGLE_SUCCESS;
         }));
+
         builder.then(literal("settings").executes(ctx -> {
             Utils.screenToOpen = GuiThemes.get().moduleScreen(Modules.get().get(RTCSettingsModule.class));
             return SINGLE_SUCCESS;
         }));
+
         builder.then(literal("keep typing to send a message").executes(ctx -> SINGLE_SUCCESS));
     }
 
@@ -80,16 +95,6 @@ public class RTCCommand extends Command {
         );
         return message.append(" ").append(Button);
     }
-
-    private CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSource> ctx, SuggestionsBuilder builder) {
-        int rem = builder.getRemainingLowerCase().lastIndexOf('@');
-        if (rem == -1) return builder.buildFuture();
-        SuggestionsBuilder offset = builder.createOffset(builder.getStart() + rem + 1);
-        if (offset.getRemainingLowerCase().contains(" ")) return offset.buildFuture();
-        for (String user : AsteroideAddon.users) if (user.toLowerCase().contains(offset.getRemainingLowerCase())) offset.suggest(user.replaceAll("§[a-z0-9]", ""));
-        return offset.buildFuture();
-    }
-
 
     public static String compile(String script) { // Partly from meteor rejects https://github.com/AntiCope/meteor-rejects/blob/master/src/main/java/anticope/rejects/modules/ChatBot.java
         if(!Modules.get().get(RTCSettingsModule.class).starscript.get()) return script;

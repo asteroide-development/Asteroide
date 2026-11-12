@@ -25,6 +25,7 @@ import meteordevelopment.meteorclient.systems.hud.HudGroup;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import org.slf4j.Logger;
+import spigey.asteroide.utils.OnlineUsers;
 import spigey.asteroide.utils.ws;
 
 import java.io.BufferedReader;
@@ -49,10 +50,10 @@ public class AsteroideAddon extends MeteorAddon {
     public static double[] lastPos = {0, 0, 0};
     public static List<String> trolls = new ArrayList<>();
     public static List<String> notInsults = new ArrayList<>();
-    public static Set<String> users = new HashSet<>();
+    public static List<OnlineUsers.User> users = new ArrayList<>();
     public static ws wss = null;
     public static boolean attemptConnect(String uri) {
-        RTCSettingsModule rtc = Modules.get().get(RTCSettingsModule.class);
+        //RTCSettingsModule rtc = Modules.get().get(RTCSettingsModule.class);
         //LOG.info(String.format("%b %b", !rtc.connect.get(), rtc.isActive()));
         //if(rtc.isActive() && !rtc.connect.get()) return true;
         try {
