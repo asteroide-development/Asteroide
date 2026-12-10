@@ -57,7 +57,7 @@ public class AsteroideAddon extends MeteorAddon {
         //LOG.info(String.format("%b %b", !rtc.connect.get(), rtc.isActive()));
         //if(rtc.isActive() && !rtc.connect.get()) return true;
         try {
-            wss = new ws(new URI(uri + "asws?version=0.2.4"));
+            wss = new ws(new URI(uri + "asws?version=LNHSJAN1SU"));
             wss.connect();
             return true;
         }catch(Exception e){ LOG.error("Failed to connect to RTC! {}", String.valueOf(e)); return false; }
@@ -218,5 +218,5 @@ public class AsteroideAddon extends MeteorAddon {
     }
     @Override public GithubRepo getRepo() { return new GithubRepo("asteroide-development", "Asteroide"); }
     @Override public String getWebsite() { return "https://www.asteroide.cc/"; }
-    @Override public String getCommit() { return "d99742cf8cfed610ddb1e5ff5cd9041dca39d973"; } // Too lazy to make this auto update
+    @Override public String getCommit() { return "f071b4225cd93d92f9f0a77442bd6066c365210f"; } // Too lazy to make this auto update
 }
